@@ -1,0 +1,19 @@
+# Version bureau (Electron) : tout ce qui se régénère avec « npm install » puis « npm run dist »
+desktop/node_modules/
+desktop/dist/
+desktop/game/
+
+# Dépendances et journaux Node, où qu'ils soient
+node_modules/
+npm-debug.log*
+*.log
+
+# Paramètres locaux de Claude Code (propres à cette machine)
+.claude/settings.local.json
+
+# Éditeurs et système
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,56 @@
+{
+  "name": "haunty-christmas",
+  "productName": "Haunty Christmas",
+  "version": "1.0.0",
+  "description": "Haunty Christmas : un jeu de plateforme en pixel art",
+  "author": "Haunty Christmas",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node build.mjs --copy-only && electron .",
+    "dist": "node build.mjs"
+  },
+  "build": {
+    "appId": "com.hauntychristmas.game",
+    "productName": "Haunty Christmas",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "game/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Haunty Christmas",
+      "artifactName": "Haunty-Christmas-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Haunty-Christmas-${version}-portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
