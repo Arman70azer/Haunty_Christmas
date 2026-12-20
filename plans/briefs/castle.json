@@ -1,0 +1,280 @@
+{
+ "size": [
+  640,
+  360
+ ],
+ "scene": [
+  1,
+  1
+ ],
+ "planes": [
+  "mid",
+  "far"
+ ],
+ "backdrop": true,
+ "seed": 31,
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "tone": "#141018",
+   "form": "flat"
+  },
+  {
+   "id": "plaster",
+   "plane": "far",
+   "box": [
+    0,
+    0,
+    1,
+    0.76
+   ],
+   "tone": "#b8a888",
+   "form": "flat",
+   "pattern": "grain"
+  },
+  {
+   "id": "beamT",
+   "plane": "far",
+   "box": [
+    0,
+    0.1,
+    1,
+    0.03
+   ],
+   "tone": "#4a3020",
+   "form": "flat",
+   "pattern": "boards",
+   "group": "beam"
+  },
+  {
+   "id": "beam1",
+   "plane": "far",
+   "box": [
+    0.15,
+    0.13,
+    0.025,
+    0.63
+   ],
+   "tone": "#4a3020",
+   "form": "flat",
+   "pattern": "boards",
+   "group": "beam"
+  },
+  {
+   "id": "beam2",
+   "plane": "far",
+   "box": [
+    0.83,
+    0.13,
+    0.025,
+    0.63
+   ],
+   "tone": "#4a3020",
+   "form": "flat",
+   "pattern": "boards",
+   "group": "beam"
+  },
+  {
+   "id": "brace",
+   "plane": "far",
+   "outline": [
+    [
+     0.175,
+     0.6
+    ],
+    [
+     0.3,
+     0.13
+    ],
+    [
+     0.33,
+     0.13
+    ],
+    [
+     0.2,
+     0.62
+    ]
+   ],
+   "tone": "#4a3020",
+   "form": "flat",
+   "group": "beam"
+  },
+  {
+   "id": "window",
+   "plane": "far",
+   "box": [
+    0.66,
+    0.24,
+    0.08,
+    0.2
+   ],
+   "tone": "#5060a0",
+   "role": "opening"
+  },
+  {
+   "id": "hearth",
+   "plane": "mid",
+   "box": [
+    0.36,
+    0.38,
+    0.28,
+    0.38
+   ],
+   "tone": "#7a7068",
+   "form": "relief",
+   "pattern": {
+    "kind": "courses",
+    "cell": 0.035
+   }
+  },
+  {
+   "id": "fire",
+   "plane": "mid",
+   "box": [
+    0.47,
+    0.64,
+    0.06,
+    0.08
+   ],
+   "tone": "#ff8020",
+   "role": "light",
+   "emis": 125,
+   "moves": "flicker"
+  },
+  {
+   "id": "torch1",
+   "plane": "far",
+   "box": [
+    0.08,
+    0.32,
+    0.012,
+    0.04
+   ],
+   "tone": "#ffa040",
+   "role": "light",
+   "emis": 115,
+   "group": "torch"
+  },
+  {
+   "id": "torch2",
+   "plane": "far",
+   "box": [
+    0.92,
+    0.32,
+    0.012,
+    0.04
+   ],
+   "tone": "#ffa040",
+   "role": "light",
+   "emis": 115,
+   "group": "torch"
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "box": [
+    0,
+    0.76,
+    1,
+    0.24
+   ],
+   "tone": "#6a5a48",
+   "form": {
+    "kind": "plane",
+    "pitch": 60,
+    "horizon": 0.4
+   },
+   "pattern": "courses"
+  },
+  {
+   "id": "table",
+   "plane": "fore",
+   "box": [
+    0,
+    0.9,
+    1,
+    0.1
+   ],
+   "tone": "#2a1a10",
+   "form": "relief",
+   "pattern": "boards",
+   "edge": {
+    "kind": "chip",
+    "amp": 0.01,
+    "cell": 0.04
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 150,
+   "elevation": 40,
+   "behind": false,
+   "color": "#c0b8d8",
+   "intensity": 0.7
+  },
+  "fill": {
+   "near": 0.34,
+   "far": 0.42
+  },
+  "haze": {
+   "color": "#30283a",
+   "from": 0.3,
+   "to": 0.7
+  },
+  "lamps": [
+   {
+    "x": 0.5,
+    "y": 0.68,
+    "radius": 0.4,
+    "color": "#ff9030",
+    "plane": "mid"
+   },
+   {
+    "x": 0.086,
+    "y": 0.34,
+    "radius": 0.25,
+    "color": "#ffa040",
+    "plane": "far"
+   },
+   {
+    "x": 0.926,
+    "y": 0.34,
+    "radius": 0.25,
+    "color": "#ffa040",
+    "plane": "far"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "hearth",
+   "box": [
+    0.36,
+    0.38,
+    0.28,
+    0.38
+   ],
+   "shape": "hearth"
+  },
+  {
+   "name": "plaster",
+   "box": [
+    0,
+    0,
+    1,
+    0.76
+   ],
+   "shape": "plaster"
+  }
+ ]
+}
