@@ -1,16 +1,15 @@
 // @ts-check
-// Le héros du niveau 1 : il ne se bat pas. Il court, saute (contrôleur createPlatformer du moteur) et ROULE :
-// une esquive au sol, rapide, pendant laquelle il est invincible. Dessiné par createHero (biped + états de jeu,
-// cheveux brun foncé, lunettes) ; pendant la roulade, une boule repliée qui tourne par paliers de 45°.
-import { createHero, createPlatformer, createVirtualInput, makeStyle, Z, loopSway } from '../../engine/pixelcore.js';
+// Le héros du niveau 1, Karl : il ne se bat pas. Il court, saute et ROULE (le cœur commun platformer/runner.js).
+// Dessiné par createHero (biped + états de jeu, cheveux brun foncé, lunettes) ; pendant la roulade, une boule
+// repliée qui tourne par paliers de 45°. Ici : son corps et ses poses de scène (réveil, prise, fin, game over).
+import { createHero, makeStyle, Z, loopSway } from '../../engine/pixelcore.js';
+import { createRunner } from '../platformer/runner.js';
 import { SKIN, SHIRT, JEANS, HAIR, OUTLINE, SPECS, BOTTLE_G } from './art.js';
 
 export const HERO_H = 30;
 export const MAX_HEARTS = 3;
-const ROLL_TIME = 0.45, ROLL_SPEED = 215, ROLL_INVULN = 0.42, ROLL_COOLDOWN = 0.35;
-const HURT_INVULN = 1.2, KNOCK_X = 150, KNOCK_Y = -170;
-// boisson énergisante : course plus rapide un moment (vitesse et accélération ×)
-export const BOOST_TIME = 6, BOOST_SPEED = 1.55;
+// boisson énergisante : course plus rapide un moment (la mécanique est dans le cœur commun des héros)
+export { BOOST_TIME } from '../platformer/runner.js';
 const GLASS_C = 0xd8f0f8;                // éclats de verre de l'écran de game over
 const PUKE = [0x8a8c28, 0xa8a838, 0x6a7a20];   // la scène de fin : jaune-vert, en fx (hors palette)
 
@@ -63,99 +62,9 @@ export function createLevelHero(o) {
     }
   };
   partIds = fig.R.part;
-  const roller = createVirtualInput(['left', 'right', 'up', 'down', 'jump']);
-  const emit = o.onEvent ?? (() => {});
-
-  const h = {
-    fig,
-    /** @type {any} */ ctl: null,
-    hearts: MAX_HEARTS,
-    roll: 0,            // s restantes de roulade (> 0 : en train de rouler)
-    rollCd: 0,          // recharge
-    rollDir: 1,
-    invuln: 0,          // s d'invincibilité restantes
-    hurtFlash: 0,
-    boost: 0,           // s de boisson énergisante restantes
+  /** @type {any} */
+  const h = Object.assign(createRunner({ fig, H: HERO_H, maxHearts: MAX_HEARTS, onEvent: o.onEvent, drawBall }), {
     puddle: /** @type {{ x: number, y: number, f: number, pool: number } | null} */ (null),
-    lastHit: 'punch',   // d'où venait le dernier coup : 'punch' | 'glass' (pour l'écran de game over)
-    baseFeel: /** @type {any} */ (null),
-    /** contrôleur neuf au point (x, y) = pieds @param {any} world @param {number} x @param {number} y */
-    spawn(world, x, y) {
-      h.ctl = createPlatformer(world, Math.round(x) - 4, Math.round(y) - 16, { onEvent: emit });
-      h.baseFeel = { RUN_MAX: h.ctl.feel.RUN_MAX, RUN_ACCEL: h.ctl.feel.RUN_ACCEL, RUN_DECEL: h.ctl.feel.RUN_DECEL };
-      h.roll = 0; h.rollCd = 0; h.invuln = 0; h.hurtFlash = 0; h.boost = 0; h.puddle = null;
-      fig.reset(h.ctl.anim.x, h.ctl.anim.y, 1);
-    },
-    get rolling() { return h.roll > 0; },
-    get vulnerable() { return h.invuln <= 0; },
-    /** boîte de dégâts, px monde */
-    box() {
-      const A = h.ctl.anim, tall = h.roll > 0 ? 14 : HERO_H - 2;
-      return { x: A.x - 5, y: A.y - tall, w: 10, h: tall };
-    },
-    /**
-     * Un tick. input = les touches du joueur (ou une entrée vide pendant la cinématique).
-     * @param {number} dt @param {any} input
-     */
-    update(dt, input) {
-      const ctl = h.ctl, A = ctl.anim;
-      h.rollCd = Math.max(0, h.rollCd - dt);
-      h.invuln = Math.max(0, h.invuln - dt);
-      h.hurtFlash = Math.max(0, h.hurtFlash - dt);
-      h.boost = Math.max(0, h.boost - dt);
-      // déclencher une roulade : dash (Shift / C / L), ou bas + saut, au sol seulement
-      const wantRoll = input.pressed('dash') || (input.down('down') && input.pressed('jump'));
-      if (h.roll <= 0 && h.rollCd <= 0 && ctl.grounded && wantRoll) {
-        if (input.pressed('jump')) input.consume('jump');      // bas + saut : une roulade, pas un saut
-        h.roll = ROLL_TIME;
-        const ax = input.axisX();
-        h.rollDir = ax !== 0 ? Math.sign(ax) : A.facing;
-        h.invuln = Math.max(h.invuln, ROLL_INVULN);
-        Object.assign(ctl.feel, { RUN_MAX: ROLL_SPEED, RUN_ACCEL: 6000 });
-        ctl.vx = h.rollDir * ROLL_SPEED;
-        emit('roll', { x: A.x, y: A.y });
-      }
-      if (h.roll > 0) {
-        h.roll -= dt;
-        roller.set('left', h.rollDir < 0).set('right', h.rollDir > 0);
-        roller.update();
-        ctl.update(dt, roller);
-        if (h.roll <= 0 || !ctl.grounded) {                     // fin de roulade (ou on tombe d'un rebord)
-          h.roll = 0; h.rollCd = ROLL_COOLDOWN;
-          Object.assign(ctl.feel, h.baseFeel);
-          roller.releaseAll(); roller.update();
-        }
-      } else {
-        // la vitesse de course du moment : normale, ou dopée par la boisson énergisante
-        const B = h.baseFeel, k = h.boost > 0 ? BOOST_SPEED : 1;
-        ctl.feel.RUN_MAX = B.RUN_MAX * k; ctl.feel.RUN_ACCEL = B.RUN_ACCEL * k; ctl.feel.RUN_DECEL = B.RUN_DECEL;
-        ctl.update(dt, input);
-      }
-      fig.update(dt, A);
-    },
-    /**
-     * Touché par un poing ou un verre. Renvoie true si le coup porte.
-     * @param {number} fromX d'où vient le coup (pour le recul) @param {any} cam @param {'punch' | 'glass'} [kind]
-     */
-    hurt(fromX, cam, kind = 'punch') {
-      if (h.invuln > 0) return false;
-      h.lastHit = kind;
-      h.hearts--;
-      h.invuln = HURT_INVULN; h.hurtFlash = 0.2;
-      const dir = Math.sign(h.ctl.anim.x - fromX) || 1;
-      h.ctl.vx = dir * KNOCK_X; h.ctl.vy = KNOCK_Y;
-      if (h.roll > 0) { h.roll = 0; Object.assign(h.ctl.feel, h.baseFeel); }
-      if (cam && cam.addTrauma) cam.addTrauma(0.35);
-      emit('hurt', { hearts: h.hearts });
-      return true;
-    },
-    /** @param {any} r */
-    draw(r) {
-      // clignotement d'invincibilité après un coup : paliers de 0,1 s (pas pendant une roulade, qui a sa propre forme)
-      if (h.invuln > 0 && h.roll <= 0 && h.hearts < MAX_HEARTS + 1 && Math.floor(h.invuln * 10) % 2 === 1 && h.invuln < HURT_INVULN - 0.05) return;
-      if (h.roll > 0) drawBall(r, h.ctl.anim.x, h.ctl.anim.y, h.rollDir, ROLL_TIME - h.roll);
-      else fig.draw(r);
-    },
     /**
      * La cinématique de réveil : assis sur le canapé, endormi, puis réveillé, puis debout.
      * @param {any} r @param {number} x pieds @param {number} y sol @param {number} t s depuis le début @param {number} seatH
@@ -376,7 +285,9 @@ export function createLevelHero(o) {
         if (E.on) fx.rect(rx + E.x - f * 1, ry + E.y + 2, 2, 1, 0xe03a40, 0.9);
       }
     },
-  };
+  });
+  const spawn = h.spawn;
+  h.spawn = (/** @type {any} */ world, /** @type {number} */ x, /** @type {number} */ y) => { spawn(world, x, y); h.puddle = null; };
   return h;
 }
 

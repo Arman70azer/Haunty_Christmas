@@ -1,7 +1,7 @@
 // @ts-check
-// Niveau 1 : couleurs (rampes sombre → clair) et étape de bake du sol, reprise de la page "game" de pixelcore.
+// Niveau 1 : couleurs (rampes sombre → clair).
 // Les valeurs sont planifiées : jambes sombres, haut clair, peau claire, cheveux sombres d'une teinte à part, un accent.
-import { rampFrom, shapeMask, shapeFn, formRelief, formPlane, patternOf, paintSurface, Z, frameScale } from '../../engine/pixelcore.js';
+import { rampFrom } from '../../engine/pixelcore.js';
 
 // le héros : chemise blanche, pantalon blanc, cravate rouge desserrée (l'accent), cheveux brun foncé, lunettes
 export const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 4);
@@ -35,22 +35,5 @@ export const THUMB_RAMPS = [SKIN, SHIRT, JEANS, HAIR, SPECS, TIE, BOTTLE_G, BOOZ
 export const RAMPS = [SKIN, SHIRT, JEANS, HAIR, TIE, DRUNK_SKIN, ...PARTY, PANTS, DRUNK_HAIR, GLASS, BOOZE, BOTTLE_G, BOTTLE_B, POLE, CP_RED, SPECS];
 export const OUTLINE = 0x0a0810;
 
-/**
- * Le sol et les dalles, peints depuis les tuiles de la grille : ce qui a l'air solide est solide.
- * Strates sur un corps en relief (la face coupée montre des couches), les 2 px du dessus tournés vers le haut.
- * @param {number[]} ramp @param {number} bodyStep
- */
-export function groundStage(ramp, bodyStep) {
-  const S = frameScale(), px = (/** @type {number} */ n) => S.px(n);
-  return {
-    name: 'ground',
-    /** @param {any} ctx */
-    paint(ctx) {
-      const P = ctx.layers.surface, s = ctx.surface, seed = ctx.seed;
-      const body = shapeMask(s.solid, s.w, s.h), crust = shapeFn(0, 0, s.w, s.h, (x, y) => (s.solid[y * s.w + x] && s.up[y * s.w + x] <= 2 ? 1 : 0));
-      paintSurface(P, body, formRelief({ surface: s, round: px(8), bumps: [[0.02 / S.k, S.len(9)], [0.06 / S.k, S.len(4)]], seed }),
-        { ramp, body: bodyStep, pattern: patternOf('courses', { cell: [px(46), px(7)], seed: seed + 1 }), wear: 0.35, occ: 255, seed: seed + 1 }, { z: Z.SURFACE });
-      paintSurface(P, crust, formPlane({ pitch: 60 }), { ramp, body: bodyStep + 1, occ: 255 }, { z: Z.SURFACE, ztest: false });
-    },
-  };
-}
+// le sol : l'étape de bake commune à tous les niveaux
+export { groundStage } from '../platformer/ground.js';

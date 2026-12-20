@@ -8,7 +8,9 @@ import { save, isUnlocked, isCompleted } from '../save.js';
 import { LEVELS } from '../levels-data.js';
 import { createLevelHero } from '../level1/hero.js';
 import { drawCouch, S_COUCH } from '../level1/props.js';
-import { BOTTLE_G, BOTTLE_B, GLASS, BOOZE } from '../level1/art.js';
+import { BOTTLE_G, BOTTLE_B, GLASS, BOOZE, SHIRT } from '../level1/art.js';
+import { createInes } from '../level2/hero.js';
+import { HAIR as HAIR2 } from '../level2/art.js';
 import { makeStyle } from '../../engine/pixelcore.js';
 
 // la vignette du niveau 1 : Karl affalé sur le canapé rouge, qui boit, des bouteilles vides autour (dessinés en direct
@@ -17,6 +19,12 @@ const THUMB_FLOOR = 216, COUCH_DX = -28, COUCH_DY = THUMB_FLOOR - 312, KARL_X = 
 const S_BOTTLE = makeStyle({ z: 0.41, occ: 0, emis: 0, emisGI: null, outline: 0x0a0810, shade: 'round' });
 // bouteilles : x, couchée ?, brune ?
 const THUMB_BOTTLES = [[62, 1, 0], [72, 0, 1], [190, 0, 0], [180, 1, 1], [196, 0, 1]];
+// la vignette du niveau 2 : la salle du château (mur de pierre, fenêtre gothique sous la lune, torche) ; Inès seule,
+// une bougie à la main, pivote sur elle-même, terrifiée. Sol de la porte 2 : y 223 (pavés en fuite).
+const INES_X = 322, INES_FLOOR = 229;
+const WIN = { x: 259, y: 108, w: 26, h: 79 };                         // fenêtre « window » du plan levels
+const S_JOINT = makeStyle({ z: 0.412, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
+const S_LEAD = makeStyle({ z: 0.408, occ: 0, emis: 50, emisGI: null, outline: null, shade: 'flat' });
 
 // boîtes des portes, en px de la vue (fractions du plan levels.json × 640×360)
 const DOORS = [[45, 72, 154, 180], [243, 72, 154, 180], [442, 72, 154, 180]];
@@ -39,6 +47,7 @@ export function levelsScene(ctx) {
     else if (data && data.finished) toasts.push('Tous les niveaux sont terminés !', 2.5);
     const shake = [0, 0, 0];
     const karl = createLevelHero({ groundBelow: () => THUMB_FLOOR });
+    const ines = createInes({ groundBelow: () => INES_FLOOR });
     let t = 0;
     return {
       camera: bd.camera,
@@ -81,6 +90,21 @@ export function levelsScene(ctx) {
         }
         b.rect(84, THUMB_FLOOR - 3, 6, 3, GLASS[2]); b.rect(90, THUMB_FLOOR - 1, 6, 1, BOOZE[2]);   // un verre renversé
         karl.drawDrinking(r, KARL_X, THUMB_FLOOR, t, SEAT);
+        // la vignette du niveau 2 (seulement débloqué : verrouillé, la porte reste dans l'ombre)
+        if (!isUnlocked(2)) return;
+        drawCastleThumb(r, t);
+        const [hx, hy] = ines.drawCandle(r, INES_X, INES_FLOOR, t);
+        // la bougie : cire blanche, flamme en fx qui vacille par paliers
+        b.style(S_BOTTLE);
+        b.rect(hx - 1, hy - 7, 3, 7, SHIRT[3]); b.rect(hx - 3, hy - 1, 7, 2, SHIRT[1]);
+        const k = Math.floor(t * 10) % 3;
+        r.fx.style({ blend: 'add', lit: false, z: 0.355 });
+        r.fx.rect(hx - 1, hy - 11 - k, 3, 4 + k, 0xff9020, 0.85); r.fx.rect(hx, hy - 10, 1, 2, 0xfff0b0, 1);
+        r.fx.glow(hx, hy - 9, 34, 0xffb060, 0.2 + 0.03 * k);
+        // et une vraie petite lumière : la bougie éclaire Inès et le mur derrière elle
+        const T = bd.lights[1];
+        r.addLight({ ...T, name: 'candle', x: hx * T.x / (0.562 * 640), y: (hy - 9) * T.y / (0.38 * 360),   // (lampe 2 du plan : 0,562 × 0,38)
+          radius: T.radius * 0.5, intensity: bd.base[1] * (0.55 + 0.05 * k) });
       },
       /** @param {any} ui */
       drawUi(ui) {
@@ -111,6 +135,33 @@ export function levelsScene(ctx) {
       boxes: () => DOORS.map(([x, y, w, h], i) => ({ name: `lvl${i + 1}`, state: hits.state(`lvl${i + 1}`), x, y, w, h })),
     };
   };
+}
+
+/**
+ * Le décor vivant de la vignette 2 : la lune et les barreaux dans la fenêtre gothique, les joints des pierres.
+ * @param {any} r @param {number} t
+ */
+function drawCastleThumb(r, t) {
+  const b = r.batch, { x, y, w, h } = WIN;
+  r.fx.style({ blend: 'add', lit: false, z: 0.4 });
+  r.fx.glow(x + 9, y + 22, 18, 0x90a8e0, 0.22);                        // la lune derrière les carreaux
+  r.fx.ellipse(x + 9, y + 22, 4, 4, 0xd8e0f0, 0.85);
+  // les joints des pierres du mur (assises de 9 px, joints verticaux décalés d'une rangée à l'autre), sauf sur la
+  // fenêtre et sur la torche (trous : x0, y0, x1, y1)
+  b.style(S_JOINT);
+  const holes = [[x - 2, y - 4, x + w + 2, y + h + 3], [353, 127, 367, 145]];
+  const free = (/** @type {number} */ px, /** @type {number} */ py) => !holes.some(([x0, y0, x1, y1]) => px >= x0 && px < x1 && py >= y0 && py < y1);
+  for (let row = 0, jy = 80; jy < 222; row++, jy += 9) {
+    for (let px = 244; px < 396; px++) if (free(px, jy)) {                 // assise : segments entre les trous
+      let e = px; while (e < 396 && free(e, jy)) e++;
+      b.rect(px, jy, e - px, 1, HAIR2[3]); px = e;
+    }
+    for (let jx = 247 + (row % 2) * 9; jx < 396; jx += 18) if (free(jx, jy - 8) && free(jx, jy - 1)) b.rect(jx, jy - 8, 1, 8, HAIR2[3]);
+  }
+  b.style(S_LEAD);
+  b.rect(x + Math.floor(w / 2) - 1, y + 4, 2, h - 4, SHIRT[0]);          // meneau et traverse
+  b.rect(x, y + 34, w, 2, SHIRT[0]);
+  b.rect(x - 2, y + h, w + 4, 3, HAIR2[3]);                              // l'appui
 }
 
 /** contour d'1 px @param {any} ui @param {number} x @param {number} y @param {number} w @param {number} h @param {number} c */

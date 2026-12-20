@@ -50,16 +50,6 @@
    11579592,
    15132414,
    16185087,
-   5654833,
-   8746843,
-   12101768,
-   15523005,
-   16775130,
-   2166275,
-   3481104,
-   4861984,
-   6112309,
-   7428426,
    3089174,
    4996654,
    6969928,
@@ -152,69 +142,55 @@
     16185087
    ],
    "r8": [
-    5654833,
-    8746843,
-    12101768,
-    15523005,
-    16775130
-   ],
-   "r9": [
-    2166275,
-    3481104,
-    4861984,
-    6112309,
-    7428426
-   ],
-   "r10": [
     3089174,
     4996654,
     6969928,
     8943719,
     10983559
    ],
-   "r11": [
+   "r9": [
     8665856,
     12610560,
     16752688,
     16767870,
     16770192
    ],
-   "r12": [
+   "r10": [
     1972502,
     3354154,
     4867136,
     6380632,
     8025200
    ],
-   "r13": [
+   "r11": [
     3283457,
     5058838,
     6965804,
     8742473,
     10584680
    ],
-   "r14": [
+   "r12": [
     661000,
     1648408,
     2767400,
     4017467,
     5398864
    ],
-   "r15": [
+   "r13": [
     1597315,
     5084863,
     8442111,
     12189695,
     12517375
    ],
-   "r16": [
+   "r14": [
     1906983,
     3354175,
     4867160,
     6446192,
     8091273
    ],
-   "r17": [
+   "r15": [
     262918,
     722959,
     1314840,
@@ -236,7 +212,7 @@
    "name": "play",
    "depth": 0,
    "value": [
-    23,
+    8,
     90
    ]
   },
@@ -500,7 +476,7 @@
    "tone": 11579592
   },
   {
-   "id": "plaster",
+   "id": "castwall",
    "plane": "play",
    "role": "mass",
    "shape": {
@@ -515,118 +491,49 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r3",
     "body": 2,
     "pattern": {
-     "kind": "grain",
-     "cell": 0.03
+     "cell": 0.03,
+     "kind": "courses"
     },
     "cast": "form"
    },
-   "tone": 12101768
+   "tone": 5919848
   },
   {
-   "id": "beamA",
-   "plane": "play",
-   "role": "mass",
-   "shape": {
-    "box": [
-     0.38,
-     0.27,
-     0.24,
-     0.02
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r9",
-    "body": 2,
-    "pattern": {
-     "kind": "boards",
-     "cell": 0.03
-    },
-    "cast": "form"
-   },
-   "tone": 4861984,
-   "group": "beam"
-  },
-  {
-   "id": "beamB",
-   "plane": "play",
-   "role": "mass",
-   "shape": {
-    "box": [
-     0.43,
-     0.29,
-     0.016,
-     0.33
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r9",
-    "body": 2,
-    "pattern": {
-     "kind": "boards",
-     "cell": 0.03
-    },
-    "cast": "form"
-   },
-   "tone": 4861984,
-   "group": "beam"
-  },
-  {
-   "id": "beamC",
-   "plane": "play",
-   "role": "mass",
-   "shape": {
-    "box": [
-     0.555,
-     0.29,
-     0.016,
-     0.33
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r9",
-    "body": 2,
-    "pattern": {
-     "kind": "boards",
-     "cell": 0.03
-    },
-    "cast": "form"
-   },
-   "tone": 4861984,
-   "group": "beam"
-  },
-  {
-   "id": "brace",
+   "id": "window",
    "plane": "play",
    "role": "mass",
    "shape": {
     "outline": [
      [
-      0.446,
-      0.62
+      0.405,
+      0.52
      ],
      [
-      0.54,
-      0.29
+      0.405,
+      0.36
      ],
      [
-      0.555,
-      0.29
+      0.41,
+      0.325
      ],
      [
-      0.446,
-      0.67
+      0.425,
+      0.3
+     ],
+     [
+      0.44,
+      0.325
+     ],
+     [
+      0.445,
+      0.36
+     ],
+     [
+      0.445,
+      0.52
      ]
     ]
    },
@@ -634,12 +541,11 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r1",
     "body": 2,
     "cast": "form"
    },
-   "tone": 4861984,
-   "group": "beam"
+   "tone": 920600
   },
   {
    "id": "castfloor",
@@ -658,7 +564,7 @@
     "pitch": 60
    },
    "material": {
-    "ramp": "r10",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "kind": "courses",
@@ -674,7 +580,7 @@
    "role": "light",
    "shape": {
     "box": [
-     0.494,
+     0.556,
      0.36,
      0.012,
      0.035
@@ -684,7 +590,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r9",
     "body": 2,
     "emis": 120,
     "cast": "none"
@@ -708,7 +614,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r10",
     "body": 2,
     "pattern": {
      "cell": 0.025,
@@ -736,7 +642,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "kind": "boards",
@@ -762,7 +668,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r14",
+    "ramp": "r12",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -788,7 +694,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r15",
+    "ramp": "r13",
     "body": 2,
     "emis": 115,
     "cast": "none"
@@ -813,7 +719,7 @@
     "horizon": 0.4
    },
    "material": {
-    "ramp": "r16",
+    "ramp": "r14",
     "body": 2,
     "pattern": {
      "kind": "tiles",
@@ -884,7 +790,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r17",
+    "ramp": "r15",
     "body": 2,
     "cast": "form"
    },
@@ -920,7 +826,7 @@
     "plane": "play",
     "color": 16752704,
     "radius": 0.3,
-    "x": 0.5,
+    "x": 0.562,
     "y": 0.38
    },
    {
@@ -953,7 +859,7 @@
     0.24,
     0.5
    ],
-   "shape": "plaster"
+   "shape": "castwall"
   },
   {
    "name": "cellar",

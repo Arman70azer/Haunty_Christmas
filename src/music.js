@@ -33,6 +33,13 @@ const TRACKS = {
     { voice: 'organ', gain: 0.28, len: 7, steps: ['D3', null, null, null, null, null, null, null, 'A2', null, null, null, null, null, null, null, 'Bb2', null, null, null, null, null, null, null, 'A2', null, null, null, null, null, null, null] },
     { voice: 'organ', gain: 0.2, len: 1.6, steps: ['D4', null, 'F4', null, 'A4', null, 'F4', null, 'E4', null, 'C#4', null, 'E4', null, 'A4', null, 'F4', null, 'D4', null, 'Bb3', null, 'D4', null, 'E4', null, 'C#4', null, 'A3', null, 'C#4', null] },
   ] }),
+  // la poursuite du niveau 2 : la même tonalité que le château (ré mineur), deux fois plus vite, tambours et basse
+  chase: () => createSequencer({ bpm: 150, stepsPerBeat: 4, tracks: [
+    { voice: 'kick', gain: 0.6, steps: 'x..x..x.x..x..x.' },
+    { voice: 'hat', gain: 0.18, steps: '..x...x...x...x.' },
+    { voice: 'bass', gain: 0.45, len: 1, steps: ['D2', null, 'D2', 'D3', null, 'D2', 'C3', null, 'Bb1', null, 'Bb1', 'Bb2', null, 'A1', 'A2', null] },
+    { voice: 'organ', gain: 0.16, len: 3.5, steps: ['D4', null, null, null, 'F4', null, null, null, 'E4', null, null, null, 'C#4', null, null, null] },
+  ] }),
   // cave : gouttes et bourdon
   cellar: () => createSequencer({ bpm: 60, stepsPerBeat: 4, tracks: [
     { voice: 'bowed', gain: 0.22, len: 15, steps: bars('A2', 'A2', 'F2', 'E2') },

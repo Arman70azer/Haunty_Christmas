@@ -11,7 +11,9 @@ import { blockoutScene, bakeScene, buildPalette, registerPalette, withUrlEnv, pl
  */
 export function makeBackdrop(name, plan, o = {}) {
   const [W, H] = plan.size;
-  const B = blockoutScene(plan, { view: [W, H] });
+  // des sprites en direct : le décor laisse leurs couleurs libres dans la palette (40 par défaut)
+  const spare = o.ramps ? Math.max(40, o.ramps.reduce((n, r) => n + r.length, 0)) : undefined;
+  const B = blockoutScene(plan, { view: [W, H], ...(spare ? { spare } : {}) });
   registerPalette(name, buildPalette({ colors: B.colors, ...(o.ramps ? { ramps: o.ramps } : {}) }));
   const ENV = withUrlEnv(B.stack.apply({ ...B.env, palette: name, bloom: { halo: 0 }, lights: { dither: 0.02 } }));
   // lampes du plan → lumières ponctuelles (couleur en rgb LINÉAIRE) ; douce sur une vitre ou une ouverture

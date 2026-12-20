@@ -10,6 +10,7 @@
 //
 // On l'évite en roulade (invincible) ou en sautant par-dessus.
 import { createBiped, Z, makeStyle, loopSway } from '../../engine/pixelcore.js';
+import { held, toward, ease } from '../platformer/util.js';
 import { SKIN, TIE, PARTY, BOOZE, HAIR, OUTLINE } from './art.js';
 
 const SEE = 110, SPEED = 50, GRAB = 13, STAGGER = 2.0, AFTER = 1.5;
@@ -17,9 +18,6 @@ const HEART_C = 0xff40c8;
 
 const S_LIPS = makeStyle({ z: Z.ACTOR - 0.004, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
 
-const held = (/** @type {number} */ v, /** @type {number} */ q) => Math.round(v / q) * q;
-const toward = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => (Number.isNaN(a) || Number.isNaN(b) ? b : a + (b - a) * k);
-const ease = (/** @type {number} */ x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 // deux tenues, prises dans les rampes déjà en palette : robe rouge + blonde, robe violette + brune
 const LOOKS = [{ dress: TIE, hair: BOOZE }, { dress: PARTY[2], hair: HAIR }];

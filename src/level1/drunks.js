@@ -11,6 +11,7 @@
 //   - chaque attaque en trois temps qui se lisent : préparation (on voit le bras partir), coup, conséquence
 //   - les poses passent de l'une à l'autre en quelques ticks (mélange), jamais d'un coup
 import { createBiped, Z, makeStyle, loopSway } from '../../engine/pixelcore.js';
+import { held, toward, ease } from '../platformer/util.js';
 import { DRUNK_SKIN, PARTY, PANTS, DRUNK_HAIR, OUTLINE, GLASS, BOOZE } from './art.js';
 
 const SEE = 170, REACH = 24, WALK = 44, WANDER = 16;
@@ -19,12 +20,6 @@ const THROW_RANGE = 300, WIND_THROW = 0.55, THROW_CD = 2.0;
 
 const S_CUP = makeStyle({ z: Z.ACTOR - 0.006, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
 
-/** palier tenu : arrondit v au pas `q` (les petits mouvements avancent par crans, comme une animation dessinée) */
-const held = (/** @type {number} */ v, /** @type {number} */ q) => Math.round(v / q) * q;
-/** rapproche a de b (mélange de pose sur quelques ticks) */
-const toward = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => (Number.isNaN(a) || Number.isNaN(b) ? b : a + (b - a) * k);
-/** 0 → 1 en douceur */
-const ease = (/** @type {number} */ x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 /**
  * @param {{ kind: 'puncher' | 'thrower', x: number, y: number, min?: number, max?: number, shirt?: number, H?: number, facing?: number }} d

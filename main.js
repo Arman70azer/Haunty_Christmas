@@ -3,11 +3,12 @@
 //   title   → menu principal (Jouer / Options)
 //   levels  → sélection des 3 niveaux (1 débloque 2, 2 débloque 3)
 //   options → volumes, clavier, plein écran, réinitialisation
-//   level   → niveau (provisoire pour l'instant)
+//   level   → les niveaux (1 et 2 jouables, 3 provisoire)
 // Ouvrir une scène directement : index.html?scene=options, index.html?scene=level&level=2
 import { createApp, setFrame, readParam } from './engine/pixelcore.js';
 import { makeBackdrop, loadPlan } from './src/backdrop.js';
 import { THUMB_RAMPS } from './src/level1/art.js';
+import { THUMB_RAMPS as THUMB_RAMPS2 } from './src/level2/art.js';
 import { createMusic } from './src/music.js';
 import { save } from './src/save.js';
 import { titleScene } from './src/scenes/title.js';
@@ -15,20 +16,22 @@ import { levelsScene } from './src/scenes/levels.js';
 import { optionsScene } from './src/scenes/options.js';
 import { levelScene } from './src/scenes/level.js';
 import { setLevel1Plan } from './src/level1/scene.js';
+import { setLevel2Plan } from './src/level2/scene.js';
 
 const W = 640, H = 360;
 setFrame(W, H);
 
 const NAMES = ['title', 'levels', 'club', 'castle', 'cellar'];
-const level1Plan = loadPlan('plans/level1.json');
+const level1Plan = loadPlan('plans/level1.json'), level2Plan = loadPlan('plans/level2.json');
 const plans = await Promise.all(NAMES.map((n) => loadPlan(`plans/${n}.json`)));
 /** @type {Record<string, ReturnType<typeof makeBackdrop>>} */
 const backdrops = {};
-// la sélection des niveaux dessine Karl en direct dans la vignette du niveau 1 : ses couleurs restent en palette
-NAMES.forEach((n, i) => { backdrops[n] = makeBackdrop(n, plans[i], n === 'levels' ? { ramps: THUMB_RAMPS } : {}); });
+// la sélection des niveaux dessine Karl (vignette 1) et Inès (vignette 2) en direct : leurs couleurs restent en palette
+NAMES.forEach((n, i) => { backdrops[n] = makeBackdrop(n, plans[i], n === 'levels' ? { ramps: [...THUMB_RAMPS, ...THUMB_RAMPS2] } : {}); });
 
 const music = createMusic();
 setLevel1Plan(await level1Plan);
+setLevel2Plan(await level2Plan);
 const ctx = {
   backdrops, music,
   applyVolumes() {

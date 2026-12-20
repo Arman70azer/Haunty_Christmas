@@ -1,5 +1,6 @@
 // @ts-check
-// Niveau provisoire : le décor du thème et sa musique, en attendant le vrai plateformer.
+// Les niveaux : 1 et 2 sont de vrais plateformers (src/level1, src/level2). Le 3 est encore provisoire : le décor du
+// thème et sa musique, en attendant le vrai plateformer.
 // « Terminer le niveau » (bouton de test) marque le niveau comme terminé et débloque le suivant.
 import { createMenu, panel, font } from '../../engine/pixelcore.js';
 import { theme, drawTitle, FONT_H2, FONT_UI, FONT_TINY, INK, TEXT, TEXT_DIM, GOLD } from '../ui-kit.js';
@@ -7,14 +8,16 @@ import { flicker } from '../backdrop.js';
 import { completeLevel, LEVEL_COUNT } from '../save.js';
 import { LEVELS } from '../levels-data.js';
 import { level1Scene } from '../level1/scene.js';
+import { level2Scene } from '../level2/scene.js';
 
 /** @param {any} ctx */
 export function levelScene(ctx) {
-  const level1 = level1Scene(ctx);
+  const level1 = level1Scene(ctx), level2 = level2Scene(ctx);
   /** @param {any} app @param {any} data */
   return (app, data) => {
     const n = Math.min(LEVEL_COUNT, Math.max(1, (data && data.n) || app.param('level', 1)));
-    if (n === 1) return level1(app);                       // le vrai niveau 1 ; 2 et 3 restent provisoires
+    if (n === 1) return level1(app);                       // les vrais niveaux 1 et 2 ; le 3 reste provisoire
+    if (n === 2) return level2(app);
     const lv = LEVELS[n - 1], bd = ctx.backdrops[lv.plan];
     const menu = createMenu([{ id: 'finish', label: 'Terminer le niveau (test)' }, { id: 'back', label: 'Retour' }], { theme });
     let t = 0;
